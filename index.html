@@ -14,11 +14,12 @@
     html, body {
       height: 100%;
       margin: 0;
-      background: var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
+      background: var(--bg);
       font-family: Inter, system-ui, sans-serif;
+      overflow: hidden;
     }
 
     h1 {
@@ -30,48 +31,53 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-
-      /* start hidden & below */
       opacity: 0;
       transform: translateY(30px);
-      filter: blur(2px);
-
-      transition:
-        opacity 1s cubic-bezier(.2,.9,.3,1),
-        transform 1s cubic-bezier(.2,.9,.3,1),
-        filter 1s cubic-bezier(.2,.9,.3,1);
     }
 
-    /* when animation starts */
-    h1.visible {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
+    /* The actual animation */
+    @keyframes fadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+        filter: blur(3px);
+      }
+      70% {
+        opacity: 1;
+        filter: blur(0.5px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: none;
+      }
+    }
+
+    /* Only animate once the class is applied */
+    h1.animate {
+      animation: fadeUp 1s cubic-bezier(.2,.9,.3,1) forwards;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      h1, h1.visible {
-        transition: none;
+      h1, h1.animate {
+        animation: none;
         opacity: 1;
         transform: none;
-        filter: none;
       }
     }
   </style>
 </head>
 <body>
-  <h1 id="title">ai slop!</h1>
+  <h1 id="title">ai slop</h1>
 
   <script>
-    // Force the animation to happen after the first render
-    window.addEventListener("load", () => {
+    // Trigger the animation *after* the first paint
+    window.addEventListener("DOMContentLoaded", () => {
       const title = document.getElementById("title");
-      // Remove class if it was cached (important for reloads)
-      title.classList.remove("visible");
-      // Force reflow to restart transition
+      // Force a reflow to ensure browser registers the starting state
       void title.offsetWidth;
-      // Then add it again to trigger animation
-      setTimeout(() => title.classList.add("visible"), 100);
+      // Add the animation class slightly delayed
+      setTimeout(() => title.classList.add("animate"), 100);
     });
   </script>
 </body>
